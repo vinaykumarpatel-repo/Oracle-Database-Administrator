@@ -1,0 +1,32 @@
+Standby:
+
+select name,open_mode,database_role from v$database;
+SELECT sequence#, first_time, next_time, applied FROM v$archived_log ORDER BY sequence#;
+SELECT VALUE FROM NLS_SESSION_PARAMETERS WHERE PARAMETER = 'NLS_DATE_FORMAT';
+ALTER SESSION SET nls_date_format=’DD-MON-YYYY HH24:MI:SS’;
+alter database switchover to ORCL verify;
+alter database commit to switchover to ORCL;
+select name,open_mode,database_role from v$database;
+
+Primary
+select name,open_mode,database_role from v$database;
+SELECT sequence#, first_time, next_time, applied FROM v$archived_log ORDER BY sequence#;
+SELECT VALUE FROM NLS_SESSION_PARAMETERS WHERE PARAMETER = 'NLS_DATE_FORMAT';
+ALTER SESSION SET nls_date_format=’DD-MON-YYYY HH24:MI:SS’;
+alter database switchover to ORCLSB verify;
+alter database commit to switchover to ORCLSB;
+shutdown immediate;
+startup nomount;
+alter database mount standby database;
+select name,open_mode,database_role from v$database;
+alter database recover managed standby database disconnect from session;
+
+
+Usefull-Command
+Enable/Disable log_archive_dest_state_2 / log shipping to standby:
+alter system set log_archive_dest_state_2=DEFER scope=both sid=’*’;
+alter system set log_archive_dest_state_2=ENABLE scope=both sid=’*’;
+
+Start/Stop MRP at DR database:
+ALTER DATABASE RECOVER MANAGED STANDBY DATABASE disconnect from session;
+alter database recover managed standby database cancel;
