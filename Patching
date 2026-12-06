@@ -1,0 +1,132 @@
+Download below patches
+ 
+39922757 -> p39922757_190000_Linux-x86-64.zip (2.6 GB)    ----> Main GI Patch
+39902051 -> p39902051_190000_Linux-x86-64.zip (124.9 MB)  ----> JDK Patch
+39803650 -> p39803650_190000_Linux-x86-64.zip (123.7 MB)  ----> OJVM Patch oracle
+29213893 -> p29213893_1933000DBRU_Generic.zip (264.4 KB)  ----> BUG Patch oracle
+ 
+ 
+ Precheck:
+ 
+ ps -ef | grep tns
+ps -ef | grep pmon
+ps -ef | grep mrp
+ps -ef | grep d.bin
+lsnrctl status <>
+ps -ef|grep mgr
+
+
+srvctl config database
+srvctl status db -d <> -v
+
+oracle
+$ORACLE_HOME/OPatch/opatch lspatches
+
+set lines 300 pages 2000;
+select DESCRIPTION, ACTION, STATUS, ACTION_TIME from dba_registry_sqlpatch;
+
+SELECT owner, object_type, object_name, status 
+FROM dba_objects 
+WHERE status = 'INVALID'
+ORDER BY owner, object_type, object_name;
+
+
+grid
+$ORACLE_HOME/OPatch/opatch lsinv|grep -i applied
+
+crsctl check crs
+crsctl config crs
+crsctl stat res -t
+crsctl query crs activeversion -f
+
+df -h /*grid* /*oracle*
+
+
+
+
+######################################################################################
+From Both Homes
+$ORACLE_HOME/OPatch/opatch util listorderedinactivepatches
+
+$ORACLE_HOME/OPatch/opatch util deleteinactivepatches
+########################################################################################
+Tar backup:
+tar -czvf /OEM/HOMEBKP/tar_OH_081126.tar.gz ORACLE_HOME_PATH
+tar -czvf /OEM/HOMEBKP/tar_GH_081126.tar.gz GRID_HOME_PATH
+####################################################################################
+Create TEMP directory on all nodes:
+export ORACLE_HOME=/grid/app/19.0.0.0/grid
+export TMP=/grid/app/19.0.0.0/grid/temp
+export TEMP=/grid/app/19.0.0.0/grid/temp
+export TMPDIR=/grid/app/19.0.0.0/grid/temp
+
+#################################################################################
+From grid user:
+/grid/app/19.0.0.0/grid/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39922783
+/grid/app/19.0.0.0/grid/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39922802
+/grid/app/19.0.0.0/grid/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39915792
+/grid/app/19.0.0.0/grid/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39107855
+/grid/app/19.0.0.0/grid/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39107825
+/grid/app/19.0.0.0/grid/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39902051
+
+From oracle user:
+/oracle/app/19.0.0.0/oracle/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39922783
+/oracle/app/19.0.0.0/oracle/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/PATCH_1933/39922757/39915792
+
+#######################################################################################
+ANALYZE:
+GI Patch:
+nohup /grid/app/19.0.0.0/grid/OPatch/opatchauto apply /oracle/patches/39922757 -analyze &
+If analyze execute successfully then run above command without analyze.
+JDK Patch with opatchauto
+nohup /oracle/app/19.3.0/grid/OPatch/opatchauto apply /OEM/PATCH/39902051 &
+then apply OJVM and Bug patch on Oracle home
+###########################################################################################
+Post_check:
+
+opatch lspatches.
+crsctl query crs activeversion -f
+set lines 300 pages 2000;
+select DESCRIPTION, ACTION, STATUS, ACTION_TIME from dba_registry_sqlpatch;
+
+####################################################################################################
+
+[oracle@bbpscouuatcsdb3 29213893]$ opatch lspatches
+29213893;DBMS_STATS FAILING WITH ERROR ORA-01422 WHEN GATHERING STATS FOR USER$ TABLE
+39902051;JDK BUNDLE PATCH 19.0.0.0.261020
+39803650;OJVM RELEASE UPDATE: 19.33.0.0.261020 (39803650)
+39922783;OCW RELEASE UPDATE 19.33.0.0.0 (39922783)
+39915792;Database Release Update : 19.33.0.0.261020 (39915792)
+
+OPatch succeeded.
+[oracle@bbpscouuatcsdb3 29213893]$ exit
+logout
+[root@bbpscouuatcsdb3 39902051]# su - grid
+Last login: Sun Nov  8 14:41:13 IST 2026 on pts/2
+[grid@bbpscouuatcsdb3 ~]$ opatch lspatches
+39902051;JDK BUNDLE PATCH 19.0.0.0.261020
+39922802;ACFS RELEASE UPDATE 19.33.0.0.0 (39922802)
+39922783;OCW RELEASE UPDATE 19.33.0.0.0 (39922783)
+39915792;Database Release Update : 19.33.0.0.261020 (39915792)
+39107855;TOMCAT RELEASE UPDATE 19.0.0.0.0 (39107855)
+39107825;DBWLM RELEASE UPDATE 19.0.0.0.0 (39107825)
+
+OPatch succeeded.
+[grid@bbpscouuatcsdb3 ~]$ hostname -i
+10.191.216.189 10.191.216.189
+
+
+nohup /oracle/app/19.3.0/grid/OPatch/opatchauto apply /OEM/PATCH/39902051 -analyze &
+
+
+
+nohup ./opatchauto resume &
+
+
+nohup /oracle/app/19.3.0/grid/OPatch/opatchauto resume /OEM/PATCH/39902051 &
+
+
+export ORACLE_HOME=/oracle/app/19.3.0/grid
+export TMP=/oracle/app/19.3.0/grid/temp
+export TEMP=/oracle/app/19.3.0/grid/temp
+export TMPDIR=/oracle/app/19.3.0/grid/temp
